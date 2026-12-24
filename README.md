@@ -5,11 +5,12 @@ A mobile-friendly study helper that can read a question from a photo and explain
 ## What works
 
 - Choose or drag in a JPG, PNG, or WEBP photo (up to 10 MB) and preview it locally.
-- Add an optional question, explicitly consent to sending the photo, and complete a Cloudflare Turnstile check before analysis.
-- Once the Cloudflare backend is configured, the photo is sent to the Llama 3.2 Vision model and its answer replaces the fixed sample.
+- Ask a question with text alone or add an optional question to a photo.
+- Explicitly consent to sending the question/photo and complete a Cloudflare Turnstile check before analysis.
+- Once the Cloudflare backend is configured, the question (and optional photo) is sent to the Llama 3.2 Vision model and its answer replaces the fixed sample.
 - The app does not save photos or answers. The model listing currently marks this model as zero-data-retention. Do not send personal, private, or confidential images.
 
-Text-only questions, notes, history, and saved answers are not implemented yet. Without the Cloudflare Functions and AI binding, photo preview still works, while AI stays disabled and the clearly labeled fixed math answer remains a sample.
+Notes, history, and saved answers are not implemented yet. Without the Cloudflare Functions and AI binding, photo preview still works, while AI stays disabled and the clearly labeled fixed math answer remains a sample.
 
 ## Run the static preview
 
@@ -38,7 +39,7 @@ If a deployment is public, keep Turnstile enabled. It helps reduce automated abu
 
 Cloudflare currently lists a shared Workers AI free allocation of **10,000 Neurons per day**. If it is exhausted on the free plan, AI requests fail until the quota resets; paid-plan usage above the allocation can incur charges. Quotas, models, terms, and pricing can change, so check the linked provider pages before opening the app to many users.
 
-The page sends an image only after the user checks the consent box and presses **AI se samjho**. It is processed by Cloudflare Workers AI using Meta's `@cf/meta/llama-3.2-11b-vision-instruct` model. The model page currently lists zero data retention; the app itself does not persist the image. The UI identifies the model with “Built with Llama 3.2” attribution. AI answers can be wrong, so students should verify important work with course material.
+The page sends the question, and any selected image, only after the user checks the consent box and presses the explain button. It is processed by Cloudflare Workers AI using Meta's `@cf/meta/llama-3.2-11b-vision-instruct` model. The model page currently lists zero data retention; the app itself does not persist the image or question. The UI identifies the model with “Built with Llama 3.2” attribution. AI answers can be wrong, so students should verify important work with course material.
 
 ## Local Functions testing
 
