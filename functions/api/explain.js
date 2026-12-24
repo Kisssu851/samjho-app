@@ -39,6 +39,25 @@ async function verifyTurnstile(token, secret, hostname) {
     result.action === "photo_explain";
 }
 
+function needsMetaAgreement(error) {
+  const message = error instanceof Error ? error.message : String(error?.message ?? error);
+  return message.includes("5016") && /prompt\s+['"‘]agree['"’]/i.test(message);
+}
+
+async function runModel(env, input) {
+  try {
+    return await env.AI.run(MODEL_ID, input);
+  } catch (error) {
+    if (!needsMetaAgreement(error)) {
+      throw error;
+    }
+
+    console.info("Sending the required one-time Workers AI model agreement prompt.");
+    await env.AI.run(MODEL_ID, { prompt: "agree" });
+    return env.AI.run(MODEL_ID, input);
+  }
+}
+
 export async function onRequestPost({ request, env }) {
   const requestUrl = new URL(request.url);
   if (request.headers.get("Origin") !== requestUrl.origin) {
@@ -146,7 +165,7 @@ export async function onRequestPost({ request, env }) {
       input.image = `data:${body.mimeType};base64,${body.imageBase64}`;
     }
 
-    const result = await env.AI.run(MODEL_ID, input);
+    const result = await runModel(env, input);
 
     if (typeof result.response !== "string" || !result.response.trim()) {
       console.error("Workers AI returned no text response.");
