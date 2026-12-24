@@ -30,7 +30,7 @@ GitHub Pages can only host the static demo. Use Cloudflare Pages so the server-s
 2. Set the production branch to `main`, build command to `exit 0`, and build output directory to `.`. The `functions/` folder must remain at the repository root.
 3. In the Pages project, open **Settings → Bindings → Add → Workers AI**. Set the binding name to exactly `AI`, then redeploy.
 4. Create a free Cloudflare Turnstile widget for the deployed hostname. In Pages **Settings → Variables and Secrets**, add `TURNSTILE_SITE_KEY` as a variable and `TURNSTILE_SECRET_KEY` as a secret. Set them for production (and preview if needed), then redeploy. Never put the secret in HTML, JavaScript, Git, or a message.
-5. In Cloudflare Workers AI, complete the one-time Meta license/acceptable-use agreement for the selected model. Cloudflare's model setup instructions require an initial agreement request with `prompt: "agree"` before normal use.
+5. In Cloudflare Workers AI, review Meta's license and acceptable-use agreement for the selected model, and confirm the eligibility statement. If the first consented request receives Cloudflare error `5016`, the Pages Function sends the required one-time `prompt: "agree"` request and retries the original question. Only use this automatic step after the account owner has accepted the terms and confirmed eligibility.
 6. Open the deployed site. Its status should change to **AI READY** after the binding and Turnstile settings are active.
 
 If a deployment is public, keep Turnstile enabled. It helps reduce automated abuse but is not a guarantee against all quota use.

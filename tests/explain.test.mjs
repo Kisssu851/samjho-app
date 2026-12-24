@@ -89,3 +89,31 @@ test("sends text-only questions as messages without an image", async () => {
     assert.equal("image" in modelInput, false);
   });
 });
+
+test("sends the one-time agreement prompt only after Cloudflare returns error 5016", async () => {
+  await withVerifiedTurnstile(async () => {
+    const modelInputs = [];
+    const response = await onRequestPost({
+      request: createRequest({
+        consent: true,
+        question: "Solve karo",
+        turnstileToken: "valid-token",
+        imageBase64: "aGVsbG8=",
+        mimeType: "image/png",
+      }),
+      env: createEnv(async (_modelId, input) => {
+        modelInputs.push(input);
+        if (modelInputs.length === 1) {
+          throw new Error("5016: submit the prompt 'agree' before using this model.");
+        }
+        return { response: "Jawab" };
+      }),
+    });
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { answer: "Jawab" });
+    assert.deepEqual(modelInputs[1], { prompt: "agree" });
+    assert.equal(modelInputs.length, 3);
+    assert.equal(modelInputs[2].image, "data:image/png;base64,aGVsbG8=");
+  });
+});
