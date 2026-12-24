@@ -60,15 +60,15 @@
               <span>CHOOSE YOUR MODE</span>
             </div>
             <div class="quick-grid">
-              <button class="quick-card photo-card" type="button" id="photo-action">
+              <button class="quick-card photo-card" type="button" id="photo-action" aria-pressed="true">
                 <span class="quick-icon" aria-hidden="true">▣</span>
                 <span class="quick-label">Photo se<br>puchho</span>
                 <span class="quick-arrow" aria-hidden="true">↗</span>
               </button>
-              <button class="quick-card" type="button" disabled>
+              <button class="quick-card" type="button" id="text-action" aria-pressed="false">
                 <span class="quick-icon keyboard-icon" aria-hidden="true">⌨</span>
                 <span class="quick-label">Text se<br>puchho</span>
-                <span class="coming-soon">SOON</span>
+                <span class="quick-arrow" aria-hidden="true">↗</span>
               </button>
               <button class="quick-card" type="button" disabled>
                 <span class="quick-icon book-icon" aria-hidden="true">▤</span>
@@ -107,7 +107,7 @@
           </aside>
         </section>
 
-        <section class="study-column" aria-label="Photo preview and sample answer">
+        <section class="study-column" aria-label="Question and sample answer">
           <article class="camera-card">
             <div class="panel-topbar">
               <span class="panel-back" aria-hidden="true">‹</span>
@@ -115,38 +115,40 @@
               <span class="panel-spark" aria-hidden="true">✦</span>
             </div>
             <div class="camera-content">
-              <input id="photo-input" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" tabindex="-1" aria-label="Photo file chuno">
-              <div class="drop-zone" id="drop-zone" tabindex="0" role="button" aria-label="Photo chuno ya yahan drop karo">
-                <div class="scan-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-                <div class="upload-placeholder" id="upload-placeholder">
-                  <span class="camera-placeholder-icon" aria-hidden="true">▧</span>
-                  <strong>Question ki photo yahan dikhegi</strong>
-                  <span class="camera-hint">Gallery se chuno ya yahan drop karo</span>
-                  <span class="file-hint">JPG, PNG, WEBP · 10 MB tak</span>
-                </div>
-                <div class="image-preview" id="image-preview" hidden>
-                  <img id="preview-image" alt="Tumhari chuni hui photo ka preview">
-                  <div class="preview-caption">
-                    <span class="preview-check" aria-hidden="true">✓</span>
-                    <span id="file-name"></span>
+              <div class="photo-input-panel" id="photo-input-panel">
+                <input id="photo-input" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" tabindex="-1" aria-label="Photo file chuno">
+                <div class="drop-zone" id="drop-zone" tabindex="0" role="button" aria-label="Photo chuno ya yahan drop karo">
+                  <div class="scan-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                  <div class="upload-placeholder" id="upload-placeholder">
+                    <span class="camera-placeholder-icon" aria-hidden="true">▧</span>
+                    <strong>Question ki photo yahan dikhegi</strong>
+                    <span class="camera-hint">Gallery se chuno ya yahan drop karo</span>
+                    <span class="file-hint">JPG, PNG, WEBP · 10 MB tak</span>
+                  </div>
+                  <div class="image-preview" id="image-preview" hidden>
+                    <img id="preview-image" alt="Tumhari chuni hui photo ka preview">
+                    <div class="preview-caption">
+                      <span class="preview-check" aria-hidden="true">✓</span>
+                      <span id="file-name"></span>
+                    </div>
                   </div>
                 </div>
+                <div class="camera-actions">
+                  <span class="camera-action" aria-hidden="true"><b>▧</b>Gallery</span>
+                  <span class="shutter-button" aria-hidden="true"><span></span></span>
+                  <span class="camera-action" aria-hidden="true"><b>⟳</b>Flip</span>
+                </div>
+                <p class="upload-message" id="upload-message" role="status" aria-live="polite"></p>
+                <div class="privacy-note"><span aria-hidden="true">🔒</span> Photo sirf tumhari permission ke baad Cloudflare AI ko bheji jayegi; app ise save nahi karti.</div>
+                <button class="remove-button" id="remove-button" type="button" hidden>Photo hatao <span aria-hidden="true">×</span></button>
               </div>
-              <div class="camera-actions">
-                <span class="camera-action" aria-hidden="true"><b>▧</b>Gallery</span>
-                <span class="shutter-button" aria-hidden="true"><span></span></span>
-                <span class="camera-action" aria-hidden="true"><b>⟳</b>Flip</span>
-              </div>
-              <p class="upload-message" id="upload-message" role="status" aria-live="polite"></p>
-              <div class="privacy-note"><span aria-hidden="true">🔒</span> Photo sirf tumhari permission ke baad Cloudflare AI ko bheji jayegi; app ise save nahi karti.</div>
-              <button class="remove-button" id="remove-button" type="button" hidden>Photo hatao <span aria-hidden="true">×</span></button>
               <label class="question-field" for="question-input">
-                <span>Is photo ke baare mein kuch poochna hai? <i>OPTIONAL</i></span>
+                <span><span id="question-label">Is photo ke baare mein kuch poochna hai?</span> <i id="question-requirement">OPTIONAL</i></span>
                 <textarea id="question-input" maxlength="500" rows="2" placeholder="Jaise: ise simple Hindi mein step-by-step samjhao"></textarea>
               </label>
               <label class="consent-row">
                 <input id="photo-consent" type="checkbox">
-                <span>Samajh gaya: photo aur sawal Cloudflare-hosted AI ko process karne bheje jayenge. Personal ya private photo mat bhejo.</span>
+                <span id="consent-copy">Samajh gaya: photo aur sawal Cloudflare-hosted AI ko process karne bheje jayenge. Personal ya private photo mat bhejo.</span>
               </label>
               <div class="turnstile-wrap" id="turnstile-wrap" hidden>
                 <div id="turnstile-widget"></div>
