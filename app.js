@@ -83,7 +83,7 @@ function setMode(mode) {
   consentCopy.textContent = mode === "text"
     ? "Samajh gaya: mera likha hua sawal Cloudflare-hosted AI ko bheja jayega. Private ya sensitive jaankari mat likho."
     : "Samajh gaya: photo aur sawal Cloudflare-hosted AI ko process karne bheje jayenge. Personal ya private photo mat bhejo.";
-  explainLabel.textContent = mode === "text" ? "Text se samjho" : "AI se samjho";
+  explainLabel.textContent = mode === "text" ? "Text se poochho" : "AI se samjhao";
   turnstileToken = null;
   resetAnswer();
 
@@ -287,7 +287,7 @@ async function submitQuestion() {
   } finally {
     isAnalyzing = false;
     turnstileToken = null;
-    explainLabel.textContent = currentMode === "text" ? "Text se samjho" : "AI se samjho";
+    explainLabel.textContent = currentMode === "text" ? "Text se poochho" : "AI se samjhao";
     if (turnstileWidgetId !== null && window.turnstile) {
       window.turnstile.reset(turnstileWidgetId);
     }

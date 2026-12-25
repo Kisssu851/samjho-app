@@ -140,7 +140,7 @@ export async function onRequestPost({ request, env }) {
 
   const question = body.question.trim() || "Is photo mein jo padhai ka sawaal hai, use solve karke samjhao.";
   const instructions = [
-    "You are Xmart AI, a careful study tutor for college students.",
+    "You are XMART AI, a careful study tutor for college students.",
     hasImage
       ? "Read the attached study photo and answer the student's academic question in simple Hindi or Hinglish."
       : "Answer the student's academic question in simple Hindi or Hinglish, with a clear explanation.",

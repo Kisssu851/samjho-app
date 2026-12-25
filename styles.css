@@ -1145,13 +1145,33 @@ h1 span {
 }
 
 .app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 14px 8px 20px;
   color: #827691;
-  font-size: 9px;
+  font-size: 10px;
   text-align: center;
 }
 
-.app-footer span:last-child {
+.app-footer strong {
+  color: #eadcfb;
+  letter-spacing: 0.08em;
+}
+
+.app-footer .footer-tagline {
+  color: #d18aff;
+}
+
+.app-footer .footer-credit {
+  color: #eadcfb;
+}
+
+.app-footer .footer-tech {
   color: #ed6ca5;
+  font-size: 9px;
 }
 
 .visually-hidden {
@@ -1413,9 +1433,6 @@ h1 span {
     backdrop-filter: blur(12px);
   }
 
-  .app-footer {
-    display: none;
-  }
 }
 
 @media (max-width: 365px) {
