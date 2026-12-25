@@ -1,4 +1,4 @@
-# KISORA AI
+# Xmart AI
 
 A mobile-friendly study helper that can read a question from a photo and explain it in simple Hindi/Hinglish. The AI route uses Cloudflare Pages Functions with Cloudflare Workers AI; the API is never called directly from browser code.
 
