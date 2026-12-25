@@ -153,17 +153,23 @@ export async function onRequestPost({ request, env }) {
   ].join("\n");
 
   try {
+    const userContent = hasImage
+      ? [
+          { type: "text", text: `Student ka sawal: ${question}` },
+          {
+            type: "image_url",
+            image_url: { url: `data:${body.mimeType};base64,${body.imageBase64}` },
+          },
+        ]
+      : `Student ka sawal: ${question}`;
     const input = {
       max_tokens: 700,
       messages: [
         { role: "system", content: instructions },
-        { role: "user", content: `Student ka sawal: ${question}` },
+        { role: "user", content: userContent },
       ],
       temperature: 0.2,
     };
-    if (hasImage) {
-      input.image = `data:${body.mimeType};base64,${body.imageBase64}`;
-    }
 
     const result = await runModel(env, input);
 
