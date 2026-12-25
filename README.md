@@ -1,4 +1,6 @@
-# KISORA AI
+# XMART AI
+
+Think Smart. Ask Anything.
 
 A mobile-friendly study helper that can read a question from a photo and explain it in simple Hindi/Hinglish. The AI route uses Cloudflare Pages Functions with Cloudflare Workers AI; the API is never called directly from browser code.
 
@@ -26,7 +28,7 @@ Then open `http://localhost:8000`. A static server does not execute the `/api` f
 
 GitHub Pages can only host the static demo. Use Cloudflare Pages so the server-side functions and Workers AI binding are available:
 
-1. Push the project to GitHub. In Cloudflare, open **Workers & Pages → Create application → Pages → Import an existing Git repository**, then select `Kisssu851/samjho-app`.
+1. Push the project to GitHub. In Cloudflare, open **Workers & Pages → Create application → Pages → Import an existing Git repository**, then select the repository containing this project.
 2. Set the production branch to `main`, build command to `exit 0`, and build output directory to `.`. The `functions/` folder must remain at the repository root.
 3. In the Pages project, open **Settings → Bindings → Add → Workers AI**. Set the binding name to exactly `AI`, then redeploy.
 4. Create a free Cloudflare Turnstile widget for the deployed hostname. In Pages **Settings → Variables and Secrets**, add `TURNSTILE_SITE_KEY` as a variable and `TURNSTILE_SECRET_KEY` as a secret. Set them for production (and preview if needed), then redeploy. Never put the secret in HTML, JavaScript, Git, or a message.

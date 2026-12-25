@@ -41,7 +41,7 @@ async function withVerifiedTurnstile(runTest) {
   }
 }
 
-test("sends images to Workers AI using the current messages and data-URI format", async () => {
+test("sends images to Workers AI as image_url content in the user message", async () => {
   await withVerifiedTurnstile(async () => {
     let modelInput;
     const response = await onRequestPost({
@@ -61,8 +61,14 @@ test("sends images to Workers AI using the current messages and data-URI format"
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { answer: "Jawab" });
     assert.deepEqual(modelInput.messages.map(({ role }) => role), ["system", "user"]);
-    assert.match(modelInput.messages[1].content, /Solve karo/);
-    assert.equal(modelInput.image, "data:image/png;base64,aGVsbG8=");
+    assert.deepEqual(modelInput.messages[1].content, [
+      { type: "text", text: "Student ka sawal: Solve karo" },
+      {
+        type: "image_url",
+        image_url: { url: "data:image/png;base64,aGVsbG8=" },
+      },
+    ]);
+    assert.equal("image" in modelInput, false);
     assert.equal("prompt" in modelInput, false);
   });
 });
@@ -114,6 +120,6 @@ test("sends the one-time agreement prompt only after Cloudflare returns error 50
     assert.deepEqual(await response.json(), { answer: "Jawab" });
     assert.deepEqual(modelInputs[1], { prompt: "agree" });
     assert.equal(modelInputs.length, 3);
-    assert.equal(modelInputs[2].image, "data:image/png;base64,aGVsbG8=");
+    assert.equal(modelInputs[2].messages[1].content[1].image_url.url, "data:image/png;base64,aGVsbG8=");
   });
 });

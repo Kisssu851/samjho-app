@@ -3,205 +3,135 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#090611">
-    <meta name="description" content="KISORA AI par apni study photo chuno aur padhai ko simple banao.">
-    <title>KISORA AI — tumhara study buddy</title>
+    <meta name="theme-color" content="#050505">
+    <meta name="description" content="XMART AI — Think Smart. Ask Anything. Study questions ka aasan Hindi explanation.">
+    <title>XMART AI — Think Smart. Ask Anything.</title>
     <link rel="stylesheet" href="styles.css">
     <script src="app.js" defer></script>
   </head>
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <a class="brand" href="#" aria-label="KISORA AI home">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none">
-              <path d="M4 16.5 24 8l20 8.5L24 25 4 16.5Z" fill="currentColor"/>
-              <path d="M12 20v10c6 5 18 5 24 0V20l-12 5-12-5Z" fill="currentColor" opacity=".7"/>
-              <path d="M43 18v12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-              <circle cx="43" cy="33" r="2.5" fill="currentColor"/>
-            </svg>
-          </span>
-          <span>KISORA <b>AI</b></span>
+        <a class="brand" href="#" aria-label="XMART AI home">
+          <span class="brand-mark" aria-hidden="true">X</span>
+          <span>XMART AI</span>
         </a>
         <div class="header-tools">
-          <span class="offline-pill" id="service-pill"><span class="offline-dot" aria-hidden="true"></span><span id="service-label">AI SETUP NEEDED</span></span>
-          <button class="icon-button" type="button" aria-label="Settings (coming soon)" disabled>⚙</button>
+          <span class="offline-pill" id="service-pill" aria-label="AI SETUP NEEDED"><span class="offline-dot" aria-hidden="true"></span><span class="visually-hidden" id="service-label">AI SETUP NEEDED</span></span>
+          <button class="header-icon-button" id="shortcuts-toggle" type="button" aria-label="Hide study shortcuts" aria-controls="suggestion-grid" aria-expanded="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16"/></svg>
+          </button>
+          <button class="header-icon-button" id="new-chat" type="button" aria-label="New question">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+          </button>
         </div>
       </header>
 
-      <main class="dashboard">
-        <section class="home-column" aria-labelledby="page-title">
-          <div class="welcome">
-            <div class="welcome-copy">
-              <p class="eyebrow">YOUR PERSONAL STUDY BUDDY</p>
-              <h1 id="page-title">Har sawaal ka<br><span>aasan jawab.</span></h1>
-              <p class="welcome-description">Apna question ya photo bhejo.<br>Seekho apni language mein.</p>
+      <main class="chat-home">
+        <section class="welcome" aria-labelledby="page-title">
+          <h1 id="page-title">What can I help with?</h1>
+          <p>Think Smart. Ask Anything.</p>
+        </section>
+
+        <section class="quick-grid" id="suggestion-grid" aria-label="Ways to get started">
+          <button class="quick-card" type="button" id="photo-action">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c3 3 9 3 12 0v-5"/><path d="M22 9v6"/></svg>
+            <span class="quick-title">Study Help</span>
+            <span class="quick-description">Learn anything</span>
+          </button>
+          <button class="quick-card" type="button" id="text-action">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M8.5 14.5a7 7 0 1 1 7 0c-.8.6-1.2 1.3-1.4 2.5h-4.2c-.2-1.2-.6-1.9-1.4-2.5Z"/></svg>
+            <span class="quick-title">Ideas</span>
+            <span class="quick-description">Think creatively</span>
+          </button>
+        </section>
+
+        <section class="chat-area" aria-label="Ask XMART AI">
+          <div class="photo-input-panel" id="photo-input-panel" hidden>
+            <input id="photo-input" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" tabindex="-1" aria-label="Choose a study photo">
+            <div class="drop-zone" id="drop-zone" tabindex="0" role="button" aria-label="Choose or drop a study photo">
+              <div class="upload-placeholder" id="upload-placeholder">
+                <span aria-hidden="true">▧</span>
+                <strong>Drop a question photo here or choose one</strong>
+                <small>JPG, PNG, WEBP · up to 10 MB</small>
+              </div>
+              <div class="image-preview" id="image-preview" hidden>
+                <img id="preview-image" alt="Preview of your selected study photo">
+                <div class="preview-caption">
+                  <span aria-hidden="true">✓</span>
+                  <span id="file-name"></span>
+                </div>
+              </div>
             </div>
-            <div class="mascot" aria-hidden="true">
-              <span class="mascot-spark spark-one">✦</span>
-              <span class="mascot-cap">🎓</span>
-              <span class="mascot-student">🧑🏽‍🎓</span>
-              <span class="mascot-note">Study smart,<br>not hard!</span>
-              <span class="mascot-spark spark-two">✧</span>
+            <p class="upload-message" id="upload-message" role="status" aria-live="polite"></p>
+            <button class="remove-button" id="remove-button" type="button" hidden>Remove photo <span aria-hidden="true">×</span></button>
+            <p class="privacy-note">🔒 Your photo is only sent to Cloudflare AI after your permission; XMART AI does not save it.</p>
+          </div>
+
+          <div class="chat-composer">
+            <label class="visually-hidden" for="question-input">
+              <span id="question-label">Your question</span>
+              <i id="question-requirement">REQUIRED</i>
+            </label>
+            <textarea id="question-input" maxlength="500" rows="2" required placeholder="Message XMART AI..."></textarea>
+            <div class="composer-controls">
+              <div class="composer-tools">
+                <button class="tool-button" id="choose-button" type="button" aria-label="Show photo drop area" aria-expanded="false" aria-controls="photo-input-panel">＋</button>
+                <button class="tool-button" id="image-button" type="button" aria-label="Attach a photo">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+                </button>
+              </div>
+              <button class="explain-button" id="explain-button" type="button" aria-label="Send question to XMART AI" disabled>
+                <span id="explain-label" class="visually-hidden">Send question</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+              </button>
             </div>
           </div>
 
-          <div class="ask-strip">
-            <span class="ask-spark" aria-hidden="true">✦</span>
-            <span class="ask-copy">Apna sawaal likho ya photo bhejo...</span>
-            <button class="choose-button" id="choose-button" type="button" aria-label="Gallery se question ki photo chuno">
-              Photo chuno <span aria-hidden="true">➜</span>
-            </button>
+          <label class="consent-row">
+            <input id="photo-consent" type="checkbox">
+            <span id="consent-copy">I agree to send my question to Cloudflare-hosted AI. Do not include private or sensitive information.</span>
+          </label>
+          <div class="turnstile-wrap" id="turnstile-wrap" hidden>
+            <div id="turnstile-widget"></div>
           </div>
-
-          <section class="quick-section" aria-labelledby="quick-title">
-            <div class="section-heading">
-              <h2 id="quick-title">Aaj kya karna hai?</h2>
-              <span>CHOOSE YOUR MODE</span>
-            </div>
-            <div class="quick-grid">
-              <button class="quick-card photo-card" type="button" id="photo-action" aria-pressed="true">
-                <span class="quick-icon" aria-hidden="true">▣</span>
-                <span class="quick-label">Photo se<br>puchho</span>
-                <span class="quick-arrow" aria-hidden="true">↗</span>
-              </button>
-              <button class="quick-card" type="button" id="text-action" aria-pressed="false">
-                <span class="quick-icon keyboard-icon" aria-hidden="true">⌨</span>
-                <span class="quick-label">Text se<br>puchho</span>
-                <span class="quick-arrow" aria-hidden="true">↗</span>
-              </button>
-              <button class="quick-card" type="button" disabled>
-                <span class="quick-icon book-icon" aria-hidden="true">▤</span>
-                <span class="quick-label">Notes<br>banao</span>
-                <span class="coming-soon">SOON</span>
-              </button>
-              <button class="quick-card" type="button" disabled>
-                <span class="quick-icon bulb-icon" aria-hidden="true">✷</span>
-                <span class="quick-label">Concept<br>samjho</span>
-                <span class="coming-soon">SOON</span>
-              </button>
-            </div>
-          </section>
-
-          <section class="topics-section" aria-labelledby="topics-title">
-            <div class="section-heading">
-              <h2 id="topics-title"><span aria-hidden="true">🔥</span> Popular topics</h2>
-              <span class="topics-hint">EXPLORE</span>
-            </div>
-            <div class="topic-chips" aria-label="Popular subjects">
-              <span>Math</span><span>Physics</span><span>Chemistry</span><span>CS / IT</span>
-            </div>
-          </section>
-
-          <aside class="partner-card">
-            <span class="partner-rocket" aria-hidden="true">🚀</span>
-            <div class="partner-copy">
-              <strong>KISORA AI</strong>
-              <span>Your personal study &amp; learning partner</span>
-            </div>
-            <ul>
-              <li>Photo preview</li>
-              <li>Simple explanations</li>
-              <li>Free quota limits apply</li>
-            </ul>
-          </aside>
+          <p class="ai-status" id="ai-status" role="status" aria-live="polite">AI service is checking availability...</p>
         </section>
 
-        <section class="study-column" aria-label="Question and sample answer">
-          <article class="camera-card">
-            <div class="panel-topbar">
-              <span class="panel-back" aria-hidden="true">‹</span>
-              <strong>KISORA AI</strong>
-              <span class="panel-spark" aria-hidden="true">✦</span>
-            </div>
-            <div class="camera-content">
-              <div class="photo-input-panel" id="photo-input-panel">
-                <input id="photo-input" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" tabindex="-1" aria-label="Photo file chuno">
-                <div class="drop-zone" id="drop-zone" tabindex="0" role="button" aria-label="Photo chuno ya yahan drop karo">
-                  <div class="scan-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-                  <div class="upload-placeholder" id="upload-placeholder">
-                    <span class="camera-placeholder-icon" aria-hidden="true">▧</span>
-                    <strong>Question ki photo yahan dikhegi</strong>
-                    <span class="camera-hint">Gallery se chuno ya yahan drop karo</span>
-                    <span class="file-hint">JPG, PNG, WEBP · 10 MB tak</span>
-                  </div>
-                  <div class="image-preview" id="image-preview" hidden>
-                    <img id="preview-image" alt="Tumhari chuni hui photo ka preview">
-                    <div class="preview-caption">
-                      <span class="preview-check" aria-hidden="true">✓</span>
-                      <span id="file-name"></span>
-                    </div>
-                  </div>
-                </div>
-                <div class="camera-actions">
-                  <span class="camera-action" aria-hidden="true"><b>▧</b>Gallery</span>
-                  <span class="shutter-button" aria-hidden="true"><span></span></span>
-                  <span class="camera-action" aria-hidden="true"><b>⟳</b>Flip</span>
-                </div>
-                <p class="upload-message" id="upload-message" role="status" aria-live="polite"></p>
-                <div class="privacy-note"><span aria-hidden="true">🔒</span> Photo sirf tumhari permission ke baad Cloudflare AI ko bheji jayegi; app ise save nahi karti.</div>
-                <button class="remove-button" id="remove-button" type="button" hidden>Photo hatao <span aria-hidden="true">×</span></button>
+        <article class="answer-card" id="answer-card" aria-labelledby="answer-title" hidden>
+          <div class="panel-topbar">
+            <strong id="answer-title">XMART AI</strong>
+          </div>
+          <div class="answer-content">
+            <div id="sample-answer">
+              <div class="demo-notice">
+                <span class="demo-check" aria-hidden="true">✓</span>
+                <span><b>Sample answer</b><br>Fixed demo — photo se generate nahi hua</span>
+                <span class="demo-tag">DEMO</span>
               </div>
-              <label class="question-field" for="question-input">
-                <span><span id="question-label">Is photo ke baare mein kuch poochna hai?</span> <i id="question-requirement">OPTIONAL</i></span>
-                <textarea id="question-input" maxlength="500" rows="2" placeholder="Jaise: ise simple Hindi mein step-by-step samjhao"></textarea>
-              </label>
-              <label class="consent-row">
-                <input id="photo-consent" type="checkbox">
-                <span id="consent-copy">Samajh gaya: photo aur sawal Cloudflare-hosted AI ko process karne bheje jayenge. Personal ya private photo mat bhejo.</span>
-              </label>
-              <div class="turnstile-wrap" id="turnstile-wrap" hidden>
-                <div id="turnstile-widget"></div>
+              <p class="equation">x² + 3x − 4 = 0</p>
+              <div class="solution-steps">
+                <p>⇒ (x + 4)(x − 1) = 0</p>
+                <p>⇒ x = −4 <span>ya</span> x = 1</p>
               </div>
-              <button class="explain-button" id="explain-button" type="button" disabled>
-                <span aria-hidden="true">✦</span> <span id="explain-label">AI se samjho</span> <span aria-hidden="true">➜</span>
-              </button>
-              <p class="ai-status" id="ai-status" role="status" aria-live="polite">AI backend setup hone ke baad photo samjha paayenge.</p>
+              <div class="explanation-label"><span aria-hidden="true">✦</span> Simple explanation</div>
+              <p class="explanation-text">Yeh ek <strong>quadratic equation</strong> hai. Factors mein todne par dono answers mil jaate hain: <strong>x = −4</strong> aur <strong>x = 1</strong>.</p>
             </div>
-          </article>
-
-          <article class="answer-card" aria-labelledby="answer-title">
-            <div class="panel-topbar answer-topbar">
-              <span class="panel-back" aria-hidden="true">‹</span>
-              <strong id="answer-title">KISORA AI</strong>
-              <span class="panel-spark" aria-hidden="true">↗</span>
+            <div class="ai-answer" id="ai-answer" hidden aria-live="polite">
+              <div class="ai-result-heading"><span class="demo-check" aria-hidden="true">✓</span><b>AI ka jawab</b><span class="live-tag">LIVE</span></div>
+              <p class="ai-answer-text" id="ai-answer-text"></p>
+              <p class="answer-caution">AI se mila jawab galat ho sakta hai — padhai ke liye apne notes se bhi verify karo.</p>
             </div>
-            <div class="answer-content">
-              <div id="sample-answer">
-                <div class="demo-notice">
-                  <span class="demo-check" aria-hidden="true">✓</span>
-                  <span><b>Sample answer</b><br>Fixed demo — photo se generate nahi hua</span>
-                  <span class="demo-tag">DEMO</span>
-                </div>
-                <p class="equation">x² + 3x − 4 = 0</p>
-                <div class="solution-steps">
-                  <p>⇒ (x + 4)(x − 1) = 0</p>
-                  <p>⇒ x = −4 <span>ya</span> x = 1</p>
-                </div>
-                <div class="explanation-label"><span aria-hidden="true">✦</span> Simple explanation</div>
-                <p class="explanation-text">Yeh ek <strong>quadratic equation</strong> hai. Factors mein todne par dono answers mil jaate hain: <strong>x = −4</strong> aur <strong>x = 1</strong>.</p>
-                <div class="answer-actions">
-                  <button type="button" disabled><span aria-hidden="true">▢</span> Copy</button>
-                  <button type="button" disabled><span aria-hidden="true">♧</span> Save</button>
-                </div>
-              </div>
-              <div class="ai-answer" id="ai-answer" hidden aria-live="polite">
-                <div class="ai-result-heading"><span class="demo-check" aria-hidden="true">✓</span><b>AI ka jawab</b><span class="live-tag">LIVE</span></div>
-                <p class="ai-answer-text" id="ai-answer-text"></p>
-                <p class="answer-caution">AI se mila jawab galat ho sakta hai — padhai ke liye apne notes se bhi verify karo.</p>
-              </div>
-            </div>
-          </article>
-        </section>
+          </div>
+        </article>
       </main>
 
-      <nav class="bottom-nav" aria-label="Main navigation">
-        <a class="nav-item is-active" href="#" aria-current="page"><span aria-hidden="true">⌂</span>Home</a>
-        <button class="nav-item" type="button" disabled><span aria-hidden="true">◷</span>History</button>
-        <button class="nav-item" type="button" disabled><span aria-hidden="true">★</span>Saved</button>
-        <button class="nav-item" type="button" disabled><span aria-hidden="true">♙</span>Profile</button>
-      </nav>
-      <footer class="app-footer">KISORA AI <span>·</span> Built with Llama 3.2 via Cloudflare Workers AI</footer>
+      <footer class="app-footer">
+        <strong>XMART AI</strong>
+        <span class="footer-tagline">Think Smart. Ask Anything.</span>
+        <span class="footer-credit">Designed by Kissu</span>
+        <span class="footer-tech">Built with Llama 3.2 via Cloudflare Workers AI</span>
+      </footer>
     </div>
   </body>
 </html>

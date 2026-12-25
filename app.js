@@ -1,8 +1,11 @@
 const photoInput = document.querySelector("#photo-input");
 const dropZone = document.querySelector("#drop-zone");
 const chooseButton = document.querySelector("#choose-button");
+const imageButton = document.querySelector("#image-button");
 const photoAction = document.querySelector("#photo-action");
 const textAction = document.querySelector("#text-action");
+const shortcutsToggle = document.querySelector("#shortcuts-toggle");
+const newChatButton = document.querySelector("#new-chat");
 const photoInputPanel = document.querySelector("#photo-input-panel");
 const uploadPlaceholder = document.querySelector("#upload-placeholder");
 const imagePreview = document.querySelector("#image-preview");
@@ -23,6 +26,7 @@ const aiStatus = document.querySelector("#ai-status");
 const servicePill = document.querySelector("#service-pill");
 const serviceLabel = document.querySelector("#service-label");
 const sampleAnswer = document.querySelector("#sample-answer");
+const answerCard = document.querySelector("#answer-card");
 const aiAnswer = document.querySelector("#ai-answer");
 const aiAnswerText = document.querySelector("#ai-answer-text");
 
@@ -34,7 +38,7 @@ let aiReady = false;
 let turnstileToken = null;
 let turnstileWidgetId = null;
 let isAnalyzing = false;
-let currentMode = "photo";
+let currentMode = "text";
 
 function showMessage(message, kind = "error") {
   uploadMessage.textContent = message;
@@ -57,11 +61,13 @@ function updateControls() {
     !isAnalyzing
   );
   chooseButton.disabled = isAnalyzing;
+  imageButton.disabled = isAnalyzing;
   photoAction.disabled = isAnalyzing;
   textAction.disabled = isAnalyzing;
   photoInput.disabled = isAnalyzing;
   removeButton.disabled = isAnalyzing;
   dropZone.setAttribute("aria-disabled", String(isAnalyzing));
+  chooseButton.setAttribute("aria-expanded", String(!photoInputPanel.hidden));
 }
 
 function setMode(mode) {
@@ -71,19 +77,18 @@ function setMode(mode) {
 
   currentMode = mode;
   photoInputPanel.hidden = mode !== "photo";
-  photoAction.setAttribute("aria-pressed", String(mode === "photo"));
-  textAction.setAttribute("aria-pressed", String(mode === "text"));
-  questionLabel.textContent = mode === "text" ? "Apna sawaal likho" : "Is photo ke baare mein kuch poochna hai?";
+  questionLabel.textContent = mode === "text" ? "Your question" : "Question about your photo";
   questionRequirement.textContent = mode === "text" ? "REQUIRED" : "OPTIONAL";
   questionInput.required = mode === "text";
   questionInput.placeholder = mode === "text"
-    ? "Jaise: photosynthesis ko simple Hindi mein samjhao"
-    : "Jaise: ise simple Hindi mein step-by-step samjhao";
+    ? "Message XMART AI..."
+    : "Ask a question about your photo...";
   consentInput.checked = false;
   consentCopy.textContent = mode === "text"
-    ? "Samajh gaya: mera likha hua sawal Cloudflare-hosted AI ko bheja jayega. Private ya sensitive jaankari mat likho."
-    : "Samajh gaya: photo aur sawal Cloudflare-hosted AI ko process karne bheje jayenge. Personal ya private photo mat bhejo.";
-  explainLabel.textContent = mode === "text" ? "Text se samjho" : "AI se samjho";
+    ? "I agree to send my question to Cloudflare-hosted AI. Do not include private or sensitive information."
+    : "I agree to send my photo and question to Cloudflare-hosted AI. Do not include private or sensitive photos.";
+  explainLabel.textContent = mode === "text" ? "Send question" : "Send photo question";
+  explainButton.setAttribute("aria-label", mode === "text" ? "Send question to XMART AI" : "Send photo question to XMART AI");
   turnstileToken = null;
   resetAnswer();
 
@@ -103,6 +108,7 @@ function setMode(mode) {
 function resetAnswer() {
   sampleAnswer.hidden = false;
   aiAnswer.hidden = true;
+  answerCard.hidden = true;
   aiAnswerText.textContent = "";
 }
 
@@ -145,7 +151,7 @@ function displayPhoto(file) {
   uploadPlaceholder.hidden = true;
   imagePreview.hidden = false;
   removeButton.hidden = false;
-  setAIStatus("Photo choose ho gayi. AI se samjhane ke liye consent do aur security check poora karo.");
+  setAIStatus("Photo attached. Give consent and complete the security check to continue.");
   updateControls();
 }
 
@@ -175,13 +181,15 @@ async function initializeAI() {
     const config = await response.json();
     if (!config.aiReady || !config.turnstileSiteKey) {
       serviceLabel.textContent = "AI SETUP NEEDED";
-      setAIStatus("AI service abhi configure nahi hai. Cloudflare setup ke baad yahan se photo samjha paoge.", "error");
+      servicePill.setAttribute("aria-label", "AI setup needed");
+      setAIStatus("AI service is not configured yet. Check the Cloudflare setup.", "error");
       return;
     }
 
     await loadTurnstileScript();
     aiReady = true;
     serviceLabel.textContent = "AI READY";
+    servicePill.setAttribute("aria-label", "AI ready");
     servicePill.classList.add("is-ready");
     turnstileWrap.hidden = false;
     turnstileWidgetId = window.turnstile.render(turnstileWidget, {
@@ -190,25 +198,26 @@ async function initializeAI() {
       action: "photo_explain",
       callback(token) {
         turnstileToken = token;
-        setAIStatus("Security check complete. Ab photo bhej sakte ho.");
+        setAIStatus("Security check complete. You can send your question.");
         updateControls();
       },
       "expired-callback"() {
         turnstileToken = null;
-        setAIStatus("Security check expire ho gaya. Dobara verify karo.", "error");
+        setAIStatus("Security check expired. Please verify again.", "error");
         updateControls();
       },
       "error-callback"() {
         turnstileToken = null;
-        setAIStatus("Security check mein problem aayi. Page reload karke phir try karo.", "error");
+        setAIStatus("Security check failed. Reload the page and try again.", "error");
         updateControls();
       },
     });
-    setAIStatus("Sawal likho ya photo select karo, consent do, phir security check complete karo.");
+    setAIStatus("Write a question or attach a photo, give consent, then complete the security check.");
   } catch (error) {
     console.error("Could not initialize the AI service:", error);
     serviceLabel.textContent = "AI UNAVAILABLE";
-    setAIStatus("AI backend abhi available nahi. Cloudflare deployment aur settings check karo.", "error");
+    servicePill.setAttribute("aria-label", "AI unavailable");
+    setAIStatus("AI is unavailable. Check the Cloudflare deployment and settings.", "error");
   }
 
   updateControls();
@@ -245,8 +254,8 @@ async function submitQuestion() {
   }
 
   isAnalyzing = true;
-  explainLabel.textContent = "Samjha rahe hain...";
-  setAIStatus(file ? "Photo AI ko bhejkar jawab taiyar ho raha hai. Thoda wait karo." : "Sawal AI ko bhejkar jawab taiyar ho raha hai. Thoda wait karo.");
+  explainLabel.textContent = "Sending question";
+  setAIStatus(file ? "Sending your photo to XMART AI..." : "XMART AI is preparing your answer...");
   updateControls();
 
   try {
@@ -280,14 +289,15 @@ async function submitQuestion() {
     aiAnswerText.textContent = result.answer.trim();
     sampleAnswer.hidden = true;
     aiAnswer.hidden = false;
-    setAIStatus("Jawab mil gaya. Samajh na aaye to apna sawal badal kar poochho.", "success");
+    answerCard.hidden = false;
+    setAIStatus("Answer received. Ask a follow-up if anything is unclear.", "success");
   } catch (error) {
     console.error("Photo explanation failed:", error);
     setAIStatus(error instanceof Error ? error.message : "AI request fail hua. Dobara try karo.", "error");
   } finally {
     isAnalyzing = false;
     turnstileToken = null;
-    explainLabel.textContent = currentMode === "text" ? "Text se samjho" : "AI se samjho";
+    explainLabel.textContent = currentMode === "text" ? "Send question" : "Send photo question";
     if (turnstileWidgetId !== null && window.turnstile) {
       window.turnstile.reset(turnstileWidgetId);
     }
@@ -296,19 +306,56 @@ async function submitQuestion() {
 }
 
 chooseButton.addEventListener("click", () => {
-  setMode("photo");
-  photoInput.click();
+  if (currentMode !== "photo") {
+    setMode("photo");
+  } else {
+    photoInputPanel.hidden = !photoInputPanel.hidden;
+  }
+  updateControls();
+  if (!photoInputPanel.hidden) {
+    dropZone.focus();
+  }
 });
 
 photoAction.addEventListener("click", () => {
-  setMode("photo");
-  photoInput.click();
+  setMode("text");
+  questionInput.placeholder = "Message XMART AI...";
+  questionInput.focus();
 });
 
 textAction.addEventListener("click", () => {
   setMode("text");
-  document.querySelector(".study-column").scrollIntoView({ behavior: "smooth", block: "start" });
-  questionInput.focus({ preventScroll: true });
+  questionInput.placeholder = "What would you like ideas about?";
+  questionInput.focus();
+});
+
+imageButton.addEventListener("click", () => {
+  setMode("photo");
+  photoInput.click();
+});
+
+shortcutsToggle.addEventListener("click", () => {
+  const isExpanded = shortcutsToggle.getAttribute("aria-expanded") === "true";
+  shortcutsToggle.setAttribute("aria-expanded", String(!isExpanded));
+  shortcutsToggle.setAttribute("aria-label", isExpanded ? "Show study shortcuts" : "Hide study shortcuts");
+  document.querySelector("#suggestion-grid").hidden = isExpanded;
+});
+
+newChatButton.addEventListener("click", () => {
+  setMode("text");
+  questionInput.value = "";
+  clearPreview();
+  consentInput.checked = false;
+  turnstileToken = null;
+  if (turnstileWidgetId !== null && window.turnstile) {
+    window.turnstile.reset(turnstileWidgetId);
+  }
+  questionInput.placeholder = "Message XMART AI...";
+  setAIStatus(aiReady
+    ? "Write a question or attach a photo to get started."
+    : "AI is unavailable. Check the Cloudflare deployment and settings.",
+  aiReady ? "" : "error");
+  questionInput.focus();
 });
 
 photoInput.addEventListener("change", () => {

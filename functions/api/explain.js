@@ -140,7 +140,7 @@ export async function onRequestPost({ request, env }) {
 
   const question = body.question.trim() || "Is photo mein jo padhai ka sawaal hai, use solve karke samjhao.";
   const instructions = [
-    "You are KISORA AI, a careful study tutor for college students.",
+    "You are XMART AI, a careful study tutor for college students.",
     hasImage
       ? "Read the attached study photo and answer the student's academic question in simple Hindi or Hinglish."
       : "Answer the student's academic question in simple Hindi or Hinglish, with a clear explanation.",
@@ -153,17 +153,23 @@ export async function onRequestPost({ request, env }) {
   ].join("\n");
 
   try {
+    const userContent = hasImage
+      ? [
+          { type: "text", text: `Student ka sawal: ${question}` },
+          {
+            type: "image_url",
+            image_url: { url: `data:${body.mimeType};base64,${body.imageBase64}` },
+          },
+        ]
+      : `Student ka sawal: ${question}`;
     const input = {
       max_tokens: 700,
       messages: [
         { role: "system", content: instructions },
-        { role: "user", content: `Student ka sawal: ${question}` },
+        { role: "user", content: userContent },
       ],
       temperature: 0.2,
     };
-    if (hasImage) {
-      input.image = `data:${body.mimeType};base64,${body.imageBase64}`;
-    }
 
     const result = await runModel(env, input);
 
